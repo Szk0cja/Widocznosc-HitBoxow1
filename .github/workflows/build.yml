@@ -1,0 +1,32 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 9.9.4
+      - name: pliki moda
+        run: |
+          mkdir -p mod/src/main/resources mod/src/main/java/com/example/hitbox
+          cd mod
+          cat > settings.gradle <<'KONIEC'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          rootProject.name = 'playerhitbox'
+          KONIEC
+          cat > gradle.properties <<'KONIEC'
+          org.gradle.jvmargs=-Xmx2G
+          loom_version=1.20-SNAPSHOT
+          KONIEC
+          cat > build.gradle <<'KONIEC'
